@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Unterricht">
+  <meta name="theme-color" content="#f4f4f7">
+  <meta name="color-scheme" content="light">
+  <title>Unterrichtsplan</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="kopf">
+    <div class="kopf-links">
+      <h1>Unterrichtsplan</h1>
+      <p id="stand" class="stand"></p>
+    </div>
+    <div class="kopf-mitte">
+      <button id="zurueck" class="icon-knopf" type="button" aria-label="Vorige Woche">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div id="wochentitel" class="wochentitel"></div>
+      <button id="vor" class="icon-knopf" type="button" aria-label="Nächste Woche">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      </button>
+      <button id="heute" class="text-knopf" type="button">Diese Woche</button>
+    </div>
+    <div class="kopf-rechts">
+      <button id="schueler-oeffnen" class="text-knopf schreibend" type="button">Schüler</button>
+      <button id="frei-oeffnen" class="text-knopf schreibend" type="button">Freie Tage</button>
+      <button id="neu-laden" class="icon-knopf" type="button" aria-label="Neu laden">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>
+      </button>
+      <button id="einstellungen-oeffnen" class="icon-knopf" type="button" aria-label="Einstellungen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="meldung" class="meldung" hidden></div>
+
+  <main id="plan" class="plan" aria-label="Wochenplan"></main>
+
+  <section id="willkommen" class="willkommen" hidden>
+    <h2>Noch nicht eingerichtet</h2>
+    <p>Der Plan wird in Dropbox gespeichert. Bitte zuerst in den Einstellungen Dropbox verbinden,
+      danach unter „Schüler“ die Schüler anlegen.</p>
+    <div class="knopfreihe">
+      <button type="button" class="haupt-knopf" data-oeffne-einstellungen>Einstellungen öffnen</button>
+      <button type="button" id="ausprobieren" class="text-knopf">Ohne Dropbox ausprobieren</button>
+    </div>
+  </section>
+
+  <!-- Termin antippen -->
+  <dialog id="termin-dialog" class="blatt">
+    <div class="dialog-kopf">
+      <h2 id="td-titel"></h2>
+      <button type="button" class="text-knopf" data-schliessen>Schließen</button>
+    </div>
+    <p id="td-info" class="info"></p>
+    <p id="td-status" class="status-zeile"></p>
+    <p id="td-notiz" class="notiz" hidden></p>
+    <div id="td-aktionen" class="aktionen"></div>
+    <form id="td-verschieben" class="formular" hidden>
+      <h3>Verschieben</h3>
+      <div class="feldreihe">
+        <label>Tag <input id="td-datum" type="date"></label>
+        <label>Beginn <span class="zeitwahl"><select id="td-stunde" aria-label="Stunde"></select>:<select id="td-minute" aria-label="Minute"></select></span></label>
+      </div>
+      <p id="td-tag" class="hinweis"></p>
+      <p id="td-warnung" class="warnung" hidden></p>
+      <div class="knopfreihe">
+        <button id="td-ok" type="submit" class="haupt-knopf">Verschieben</button>
+        <button id="td-abbrechen" type="button" class="text-knopf">Abbrechen</button>
+      </div>
+    </form>
+    <p id="td-fehler" class="fehler" hidden></p>
+  </dialog>
+
+  <!-- Schülerliste und Bearbeitung -->
+  <dialog id="schueler-dialog" class="blatt breit">
+    <div id="sl-liste-ansicht">
+      <div class="dialog-kopf">
+        <h2>Schüler</h2>
+        <button type="button" class="text-knopf" data-schliessen>Fertig</button>
+      </div>
+      <button id="sl-neu" type="button" class="haupt-knopf">+ Neuer Schüler</button>
+      <ul id="sl-liste" class="schuelerliste"></ul>
+      <details id="sl-archiv-block" class="archiv">
+        <summary>Archiviert (<span id="sl-archiv-anzahl"></span>)</summary>
+        <ul id="sl-archiv" class="schuelerliste"></ul>
+      </details>
+    </div>
+
+    <form id="sf" class="formular" hidden>
+      <div class="dialog-kopf">
+        <h2 id="sf-titel">Neuer Schüler</h2>
+        <button id="sf-zurueck" type="button" class="text-knopf">Zurück</button>
+      </div>
+      <div class="feldreihe">
+        <label class="weit">Name <input id="sf-name" type="text" autocomplete="off" placeholder="Vorname Nachname"></label>
+        <label class="weit">Instrument <input id="sf-instrument" type="text" autocomplete="off"></label>
+      </div>
+      <div class="farbwahl" id="sf-farben" role="radiogroup" aria-label="Farbe"></div>
+      <label>Notiz <input id="sf-notiz" type="text" autocomplete="off" maxlength="200"></label>
+
+      <fieldset id="sf-termin">
+        <legend id="sf-termin-titel">Regulärer Termin</legend>
+        <div class="feldreihe">
+          <label>Wochentag <select id="sf-wochentag"></select></label>
+          <label>Beginn <span class="zeitwahl"><select id="sf-stunde" aria-label="Stunde"></select>:<select id="sf-minute" aria-label="Minute"></select></span></label>
+          <label>Dauer <select id="sf-dauer"></select></label>
+          <label>Rhythmus <select id="sf-rhythmus"><option value="1">jede Woche</option><option value="2">alle 2 Wochen</option></select></label>
+          <label>gilt ab <input id="sf-ab" type="date"></label>
+        </div>
+        <p id="sf-rhythmus-hinweis" class="hinweis" hidden></p>
+        <p id="sf-termin-hinweis" class="hinweis">Frühere Wochen bleiben unverändert.</p>
+        <button id="sf-reaktivieren" type="button" class="zweit-knopf" hidden>Wieder aufnehmen</button>
+      </fieldset>
+
+      <p id="sf-warnung" class="warnung" hidden></p>
+      <p id="sf-fehler" class="fehler" hidden></p>
+      <div class="knopfreihe">
+        <button id="sf-speichern" type="submit" class="haupt-knopf">Speichern</button>
+      </div>
+
+      <fieldset id="sf-archivieren" class="nebenbereich" hidden>
+        <legend>Aufhören oder Pause</legend>
+        <div class="feldreihe">
+          <label>kein Unterricht mehr ab <input id="sf-archiv-ab" type="date"></label>
+          <button id="sf-archiv-knopf" type="button" class="text-knopf">Archivieren</button>
+        </div>
+        <p class="hinweis">Vergangene Wochen bleiben erhalten. Später lässt sich der Schüler wieder aufnehmen.</p>
+      </fieldset>
+      <div class="loeschen-zeile">
+        <button id="sf-loeschen" type="button" class="gefahr-knopf klein" hidden>Versehentlich angelegt – löschen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Eigene freie Tage -->
+  <dialog id="frei-dialog" class="blatt">
+    <div class="dialog-kopf">
+      <h2>Freie Tage</h2>
+      <button type="button" class="text-knopf" data-schliessen>Fertig</button>
+    </div>
+    <form id="ff" class="formular">
+      <div class="feldreihe">
+        <label>von <input id="ff-von" type="date"></label>
+        <label>bis <input id="ff-bis" type="date"></label>
+        <label class="weit">Grund <input id="ff-grund" type="text" autocomplete="off" placeholder="z. B. krank"></label>
+      </div>
+      <p id="ff-fehler" class="fehler" hidden></p>
+      <button type="submit" class="haupt-knopf">Eintragen</button>
+    </form>
+    <ul id="ff-liste" class="freiliste"></ul>
+    <details class="archiv">
+      <summary>Vergangene (<span id="ff-alt-anzahl"></span>)</summary>
+      <ul id="ff-alt" class="freiliste"></ul>
+    </details>
+  </dialog>
+
+  <!-- Einstellungen -->
+  <dialog id="einstellungen" class="blatt">
+    <div class="dialog-kopf">
+      <h2>Einstellungen</h2>
+      <button type="button" class="text-knopf" data-schliessen>Fertig</button>
+    </div>
+
+    <section>
+      <h3>Dropbox-Verbindung</h3>
+      <div id="getrennt">
+        <label for="appkey">App-Schlüssel</label>
+        <input id="appkey" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <p class="hinweis">Ist schon eingetragen (Dropbox-App „Unterrichtsplan“) und ist kein Geheimnis.</p>
+        <a id="anmelden" class="haupt-knopf deaktiviert" target="_blank" rel="noopener" aria-disabled="true">1. Bei Dropbox anmelden</a>
+        <label for="code">2. Angezeigten Code einfügen</label>
+        <input id="code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button id="verbinden" type="button" class="haupt-knopf">Verbinden</button>
+      </div>
+      <div id="verbunden" hidden>
+        <p class="ok">Mit Dropbox verbunden. Der Plan liegt im App-Ordner „Unterrichtsplan“.</p>
+      </div>
+      <p id="verbindung-fehler" class="fehler" hidden></p>
+    </section>
+
+    <section>
+      <h3>Dieses Gerät</h3>
+      <label class="schalter"><input id="nur-ansehen" type="checkbox"> Nur ansehen (keine Änderungen von diesem Gerät)</label>
+      <p class="hinweis">Für weitere Geräte wie ein iPhone. Geändert wird der Plan nur auf einem Gerät.</p>
+    </section>
+
+    <section>
+      <h3>Schulferien und Feiertage</h3>
+      <p id="ferien-stand" class="hinweis"></p>
+      <button id="ferien-neu" type="button" class="text-knopf">Neu laden</button>
+    </section>
+
+    <section id="abmelden-bereich" hidden>
+      <button id="abmelden" type="button" class="gefahr-knopf">Abmelden und Daten von diesem Gerät löschen</button>
+      <p class="hinweis">Der Plan in Dropbox bleibt erhalten.</p>
+    </section>
+  </dialog>
+
+  <script src="kern.js"></script>
+  <script src="dropbox.js"></script>
+  <script src="ferien.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
